@@ -2,14 +2,6 @@
 
 Latent (拾映) frontend — local personal content inbox.
 
-## 编辑 / Editing
-
-协作者与外部 Agent 请先阅读 **[docs/EDITING.md](docs/EDITING.md)**（中文为主）：GitHub 工作流、三仓库分工、Grok Bot VM 上不进 Git 的内容、本地 `bun` 开发、契约同步与合并后试用环境重建说明。
-
-## Ownership
-
-**Claire** owns this repo.
-
 Consumes contracts from [latent-api `contracts/`](https://github.com/KaifanP/latent-api/tree/main/contracts):
 
 - Package name: **`@latent/contracts`** (workspace: `packages/contracts/`)

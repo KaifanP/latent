@@ -64,8 +64,6 @@ docker compose -f docker-compose.app.yml up -d --build --wait
 
 已有的 `docker-compose.yml` 仍只负责可选 Postgres：`docker compose up -d`。高级用户可以用它配合本机 Bun API，并通过 `DATABASE_URL` 指向 Postgres。若 API 也运行在容器里，需要另外配置可达的 Postgres 主机或共享 Docker 网络；容器中的 `localhost` 不是宿主机。
 
-Claire 后续可完善前端生产环境 base path（例如子路径部署）；本方案部署在网站根路径 `/`，使用现有同源 `/api`。本次没有 API 契约变更，不需要 Miles 同步契约。
-
 ## English quick start
 
 Install and start Docker Desktop, then download or clone this repository. The backend is `api/` and the frontend is the sibling `web/`. On Windows, double-click `api/启动.bat`; on macOS/Linux, run `bash api/启动.sh`. Open the localhost URL printed by the launcher (default port 3000).

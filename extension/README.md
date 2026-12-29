@@ -5,12 +5,6 @@
 
 ---
 
-## 编辑 / Editing
-
-扩展的协作编辑说明（GitHub 源码、构建加载 `dist/`、仓库地图、密钥边界、MV3 与外部 Agent）见 **[docs/EDITING.md](docs/EDITING.md)**（中文为主）。
-
----
-
 ## 🎨 设计与视觉规范
 
 - **Design Tokens**:

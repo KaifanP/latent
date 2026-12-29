@@ -1,5 +1,12 @@
 # Latent (拾映)
 
+![Topic shelf](web/latent-design-v5.1/shots/v51-3.png)
+
+![Item detail](web/latent-design-v5.1/shots/v51-4.png)
+
+![Chat about a saved item](web/latent-design-v5.1/shots/v51-6.png)
+
+
 Latent is a private library for things you actually saw on the web. It freezes a page, post, or video moment into a snapshot you can trust, keeps that snapshot in a personal collection, and lets you talk about one item or combine several items into a structured result.
 
 The product is built around a simple promise: what you save should still be recognizable later. Titles, text, images, and video keyframes are stored as evidence from the page, not as a guess made from a URL alone. When a capture is incomplete, Latent says so and asks you to fill in what is missing, instead of pretending the item is complete.

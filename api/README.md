@@ -2,20 +2,6 @@
 
 Backend + shared contracts for **Latent** (拾映).
 
-## Ownership
-
-| Area | Owner |
-|------|--------|
-| Runtime / ingest / API implementation (`src/`) | **Leo** |
-| Frozen contracts (`contracts/`) | **Miles** |
-| Frontend consumption of OpenAPI + types | **Claire** (via [latent-web](https://github.com/KaifanP/latent-web)) |
-
-Claire consumes the OpenAPI spec and TypeScript types from this repo’s `contracts/` package (`@latent/contracts`). Keep TypeScript types, OpenAPI, Zod, backend, tests, and `latent-web/packages/contracts` in sync.
-
-## 编辑 / Editing
-
-产品负责人与 **Grok Bot 以外** 的编码代理（Cursor、Codex、Claude 等）请先读 **[docs/EDITING.md](docs/EDITING.md)**：GitHub 为源码真相、三仓库地图、VM 上不在 Git 的运行时、本地 `bun` 流程、环境变量改试用门、PR 与 box 重启说明。
-
 ## 一键部署 / One-click deploy
 
 安装 Docker Desktop，将 `latent-api` 与 `latent-web` 下载到同级目录，然后 Windows 双击 `启动.bat`，macOS / Linux 运行 `bash 启动.sh`。打开 http://localhost:3000 即可使用；默认内置 PGLite，数据库和媒体保存在 `./data`。
