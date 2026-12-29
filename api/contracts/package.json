@@ -1,0 +1,17 @@
+{
+  "name": "@latent/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frozen OpenAPI + TypeScript contracts for Latent (拾映) (Miles owns)",
+  "main": "types.ts",
+  "types": "types.ts",
+  "files": [
+    "types.ts",
+    "openapi.yaml",
+    "package.json"
+  ],
+  "exports": {
+    ".": "./types.ts",
+    "./openapi.yaml": "./openapi.yaml"
+  }
+}

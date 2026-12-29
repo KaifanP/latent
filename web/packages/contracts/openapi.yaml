@@ -1,0 +1,906 @@
+openapi: 3.0.3
+info:
+  title: Latent API
+  version: 0.1.0
+  description: |
+    Frozen OpenAPI for Latent (拾映) 联调 P0. Miles owns contracts/.
+    Claire consumes this spec; Leo implements it in src/.
+    Rules: no cover-only media; no full video storage;
+    video min = summary + ≥1 jumpable block/keyframe; missing[] drives partial.
+    In scope: multi-select soft limit 20 (warn, not hard cap); 今日新进 filter/badge;
+    钉回主题 pin/unpin for memo items (see /items/{id}/pin, /unpin).
+    LLM: Google Gemini, model ALWAYS `gemini-3.5-flash-lite` (server env GEMINI_API_KEY).
+    Missing key or Gemini failure → hard ApiError LLM_NOT_CONFIGURED / LLM_UPSTREAM
+    on chat and merge revise; never silent stub success. GET /capabilities reports
+    llm=false without exposing the key. Topic auto-classify records
+    the same codes on Item.topic_classification_* without failing ingest.
+    Completeness is by content type: an ordinary page with title and body is ready
+    without a hero image; an image post stays partial until media exists.
+    Merge drafts are sections (theme, commonality, difference, action), not itineraries.
+    Topics are not travel-only; AI may create Topic rows. User reclassifies via
+    PATCH /items/{id} topic_ids. Ingest failure: paste link + POST /items/{id}/complete;
+    no login crawling.
+servers:
+  - url: /api
+    description: Latent API
+
+tags:
+  - name: items
+  - name: topics
+  - name: merge
+  - name: chat
+
+paths:
+  /capabilities:
+    get:
+      tags: [items]
+      operationId: getCapabilities
+      summary: Report which server abilities are configured
+      description: |
+        Does not expose secrets. `llm` is false when GEMINI_API_KEY is missing.
+        Chat and merge revise still hard-fail in that case. Rule-based merge
+        drafts do not need the model.
+      responses:
+        "200":
+          description: Capability flags
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Capabilities"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /items:
+    get:
+      tags: [items]
+      operationId: listItems
+      summary: List items with optional status and topic filters
+      description: |
+        Also used to poll async topic_classification_status after ingest ready or
+        successful complete. Webhook is out of scope this PR.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/ItemStatus"
+        - name: topic_id
+          in: query
+          schema:
+            type: string
+        - name: new_today
+          in: query
+          description: |
+            When true, return only 今日新进 items (filter/badge UX only — not a separate page).
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Item list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListItemsResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+    post:
+      tags: [items]
+      operationId: createItem
+      summary: Create / ingest an item
+      description: |
+        Priority: server parse → else client_snapshot.
+        client_snapshot.media is allowed.
+        Ingest failure: user pastes link + POST /items/{id}/complete; no login crawling.
+        After ingest reaches `ready`, server async auto-classifies topics (not travel-only).
+        Client discovers classification via GET item / list (poll). Missing GEMINI_API_KEY
+        does not fail ingest; Item.topic_classification_status=failed and
+        topic_classification_error=LLM_NOT_CONFIGURED; do not invent topics.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateItemRequest"
+      responses:
+        "201":
+          description: Created item (may be pending/partial/ready/failed)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateItemResponse"
+        "200":
+          description: URL was already saved. Body item is the existing row and duplicate is true.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateItemResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /items/{id}:
+    get:
+      tags: [items]
+      operationId: getItem
+      summary: Get item detail
+      description: |
+        Poll this (or list items) for async topic_classification_status after ingest
+        ready or successful complete. Webhook is out of scope this PR.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: Item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        default:
+          $ref: "#/components/responses/ApiError"
+    delete:
+      tags: [items]
+      operationId: deleteItem
+      summary: Delete an item and its dependent conversations
+      description: |
+        Permanently deletes the owned item, its item chat history, and merge
+        sessions that reference it. Local media files are removed only when no
+        remaining item references them.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "204":
+          description: Item deleted
+        default:
+          $ref: "#/components/responses/ApiError"
+    patch:
+      tags: [items]
+      operationId: patchItem
+      summary: Patch item (user topic reclassification write-back)
+      description: |
+        Smallest additive write-back: optional `topic_ids` overwrites assigned topics
+        (user reclassify). Distinct from pin/unpin (`pinned_topic_id`) and from AI
+        auto-classify. Does not create topics; send existing Topic ids.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchItemRequest"
+      responses:
+        "200":
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatchItemResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /items/{id}/pin:
+    post:
+      tags: [items]
+      operationId: pinItemToTopic
+      summary: Pin item to a topic (钉回主题)
+      description: |
+        Pin / unpin only — typically a memo item produced from merge.
+        Stub for 联调; Leo implements persistence in src/.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PinItemRequest"
+      responses:
+        "200":
+          description: Item with pinned_topic_id set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PinItemResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /items/{id}/unpin:
+    post:
+      tags: [items]
+      operationId: unpinItemFromTopic
+      summary: Unpin item from a topic (钉回主题)
+      description: Clears pin for memo items; optional topic_id when multiple pins exist.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnpinItemRequest"
+      responses:
+        "200":
+          description: Item with pin cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PinItemResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /items/{id}/retry:
+    post:
+      tags: [items]
+      operationId: retryItem
+      summary: Retry failed / partial ingest
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /items/{id}/complete:
+    post:
+      tags: [items]
+      operationId: completeItem
+      summary: Manually complete a partial/failed item with user-supplied fields
+      description: |
+        Applies optional title/summary/text/media/keyframes/blocks, then
+        recomputes missing[] and status. Ordinary pages (media_type other)
+        are ready with a title and body, and do not require media_sequence.
+        Image items stay partial without media and do not require keyframes
+        or transcript_blocks. Video items require summary plus at least one
+        jumpable block or keyframe.
+        Ingest failure path: user pastes link + this complete; no login crawling.
+        After a successful complete that yields ready/partial usable content,
+        server async auto-classifies topics (not travel-only; may create Topic).
+        Client polls GET item / list. Missing GEMINI_API_KEY does not fail complete;
+        topic_classification_status=failed, topic_classification_error=LLM_NOT_CONFIGURED;
+        do not invent topics.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteItemRequest"
+      responses:
+        "200":
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Item"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /items/{id}/chat:
+    get:
+      tags: [chat]
+      operationId: listItemChat
+      summary: Load persisted chat history for an item
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: Chronological messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatHistoryResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+    post:
+      tags: [chat]
+      operationId: chatOnItem
+      summary: Chat against an item; citations required; history is persisted
+      description: |
+        Real LLM: Google Gemini model `gemini-3.5-flash-lite` (env GEMINI_API_KEY).
+        On LLM_NOT_CONFIGURED (missing key / LLM disabled) or LLM_UPSTREAM
+        (Gemini failed / timeout / bad response) the API returns ApiError (4xx/5xx),
+        never a fake reply or silent stub success. Citation shape unchanged:
+        {item_id, block_id, timestamp_ms?}.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Reply with citations {item_id, block_id, timestamp_ms?}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /topics:
+    get:
+      tags: [topics]
+      operationId: listTopics
+      summary: List topics
+      description: |
+        Topics are not travel-only. AI auto-classify may create Topic rows;
+        user reclassifies items via PATCH /items/{id} topic_ids (not this path).
+      responses:
+        "200":
+          description: Topics
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [topics]
+                properties:
+                  topics:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Topic"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /merge-sessions:
+    post:
+      tags: [merge]
+      operationId: createMergeSession
+      summary: Start a merge session (min 2 items; soft limit 20 warns, does not hard-reject)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMergeSessionRequest"
+      responses:
+        "201":
+          description: Merge session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateMergeSessionResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /merge-sessions/{id}:
+    get:
+      tags: [merge]
+      operationId: getMergeSession
+      summary: Get merge session detail including draft, warnings, and messages
+      parameters:
+        - $ref: "#/components/parameters/MergeSessionId"
+      responses:
+        "200":
+          description: Merge session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetMergeSessionResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+  /merge-sessions/{id}/revise:
+    post:
+      tags: [merge]
+      operationId: reviseMergeSession
+      summary: Revise the merge draft from a user instruction (Gemini LLM)
+      description: |
+        Real LLM: Google Gemini model `gemini-3.5-flash-lite` (env GEMINI_API_KEY).
+        On LLM_NOT_CONFIGURED (missing key / LLM disabled) or LLM_UPSTREAM
+        (Gemini failed / timeout / bad response) the API returns ApiError (4xx/5xx),
+        never a fake draft/reply or silent stub success.
+      parameters:
+        - $ref: "#/components/parameters/MergeSessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviseMergeSessionRequest"
+      responses:
+        "200":
+          description: Updated merge session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviseMergeSessionResponse"
+        default:
+          $ref: "#/components/responses/ApiError"
+
+components:
+  parameters:
+    ItemId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    MergeSessionId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+
+  responses:
+    ApiError:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+
+  schemas:
+    MediaType:
+      type: string
+      enum: [image, video, audio, other]
+
+    ItemStatus:
+      type: string
+      enum: [pending, ready, partial, failed]
+
+    LinkStatus:
+      type: string
+      enum: [ok, expired, unknown]
+
+    MissingKind:
+      type: string
+      description: |
+        media_sequence is required for image posts and video, not for an
+        ordinary page that already has a title and body. `body` means that
+        page has no readable text. `summary` on an ordinary page means the
+        title is missing.
+      enum: [media_sequence, summary, keyframes, transcript_blocks, body]
+
+    IngestErrorCode:
+      type: string
+      enum: [anti_bot, timeout, login_required, other]
+
+    TopicClassificationStatus:
+      type: string
+      enum: [pending, ready, failed, skipped]
+      description: |
+        Async topic auto-classify (topics are not travel-only).
+        Trigger: after ingest reaches `ready`, and after successful
+        POST /items/{id}/complete that yields ready/partial usable content.
+        Client discovers via GET item / list (poll). Webhook out of scope this PR.
+        Missing GEMINI_API_KEY → failed + topic_classification_error=LLM_NOT_CONFIGURED;
+        do not invent topics; ingest/complete can still succeed. AI may create Topic rows.
+
+    TopicClassificationError:
+      type: string
+      enum: [LLM_NOT_CONFIGURED, LLM_UPSTREAM, other]
+      description: Classification-only error stored on Item; not a hard ingest ApiError.
+
+    ApiErrorCode:
+      type: string
+      enum:
+        - INGEST_ANTI_BOT
+        - INGEST_TIMEOUT
+        - INGEST_LOGIN_REQUIRED
+        - INGEST_OTHER
+        - ITEM_LIMIT
+        - LINK_EXPIRED
+        - NOT_FOUND
+        - VALIDATION_ERROR
+        - UNAUTHORIZED
+        - LLM_NOT_CONFIGURED
+        - LLM_UPSTREAM
+        - INVITE_REQUIRED
+        - RATE_LIMITED
+      description: |
+        Hard errors only. ITEM_LIMIT is listed for legacy symmetry but over-limit
+        multi-select/merge must not fail solely for count — use ApiWarning ITEM_LIMIT instead.
+        x-latent: LLM is Google Gemini model `gemini-3.5-flash-lite` (env GEMINI_API_KEY).
+        LLM_NOT_CONFIGURED = key missing / LLM disabled; LLM_UPSTREAM = Gemini call
+        failed / timeout / bad response. Apply as hard 4xx/5xx ApiError on
+        POST /items/{id}/chat and POST /merge-sessions/{id}/revise (and any chat that
+        needs LLM) — never silent stub success. Classification uses the same code
+        strings on Item.topic_classification_error without failing ingest.
+
+    ApiWarningCode:
+      type: string
+      enum: [ITEM_LIMIT]
+
+    ApiWarning:
+      type: object
+      required: [code, message]
+      properties:
+        code: { $ref: "#/components/schemas/ApiWarningCode" }
+        message: { type: string }
+
+    MediaItem:
+      type: object
+      required: [url, index, type]
+      properties:
+        url: { type: string }
+        index: { type: integer, minimum: 0 }
+        width: { type: integer }
+        height: { type: integer }
+        type: { $ref: "#/components/schemas/MediaType" }
+        content_hash: { type: string }
+
+    Keyframe:
+      type: object
+      required: [url, timestamp_ms]
+      properties:
+        url: { type: string }
+        timestamp_ms: { type: integer, minimum: 0 }
+
+    Block:
+      type: object
+      required: [block_id, text]
+      properties:
+        block_id: { type: string }
+        text: { type: string }
+        timestamp_ms: { type: integer, minimum: 0 }
+
+    Item:
+      type: object
+      required:
+        - id
+        - media
+        - keyframes
+        - blocks
+        - missing
+        - status
+        - link_status
+        - topic_ids
+        - tags
+      properties:
+        id: { type: string }
+        url: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        text_snapshot: { type: string }
+        notes: { type: string }
+        media_type: { $ref: "#/components/schemas/MediaType" }
+        media:
+          type: array
+          description: Ordered album; never cover-only
+          items: { $ref: "#/components/schemas/MediaItem" }
+        keyframes:
+          type: array
+          description: Separate from media[]
+          items: { $ref: "#/components/schemas/Keyframe" }
+        blocks:
+          type: array
+          items: { $ref: "#/components/schemas/Block" }
+        missing:
+          type: array
+          description: Drives partial ingest
+          items: { $ref: "#/components/schemas/MissingKind" }
+        status: { $ref: "#/components/schemas/ItemStatus" }
+        link_status: { $ref: "#/components/schemas/LinkStatus" }
+        topic_ids:
+          type: array
+          description: |
+            Assigned topics (not travel-only). AI may set after classify; user
+            PATCH /items/{id} overwrites. Do not invent topics when GEMINI_API_KEY
+            is missing.
+          items: { type: string }
+        topic_classification_status:
+          $ref: "#/components/schemas/TopicClassificationStatus"
+        topic_classification_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Optional 0–1; typically when status is ready
+        topic_classification_error:
+          $ref: "#/components/schemas/TopicClassificationError"
+        tags:
+          type: array
+          items: { type: string }
+        thread_id: { type: string }
+        ingest_error: { $ref: "#/components/schemas/IngestErrorCode" }
+        snapshot_completeness: { type: number }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        is_new_today:
+          type: boolean
+          description: 今日新进 badge hint (filter via list `new_today`; no dedicated page)
+        pinned_topic_id:
+          type: string
+          description: Topic id when memo item is pinned (钉回主题)
+        user_id: { type: string }
+
+    Topic:
+      type: object
+      required: [id, name, sort]
+      description: Topics are not travel-only. AI auto-classify may create rows.
+      properties:
+        id: { type: string }
+        parent_id: { type: string }
+        name: { type: string }
+        sort: { type: integer }
+
+    Thread:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        item_id: { type: string }
+        merge_session_id: { type: string }
+        created_at: { type: string, format: date-time }
+
+    MergeSession:
+      type: object
+      required: [id, item_ids]
+      properties:
+        id: { type: string }
+        item_ids:
+          type: array
+          minItems: 2
+          description: Soft limit ITEM_SELECT_SOFT_LIMIT=20 — exceeding allowed with warning
+          items: { type: string }
+        thread_id: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        draft: { $ref: "#/components/schemas/MergeDraft" }
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/ChatMessage" }
+        warnings:
+          type: array
+          items: { $ref: "#/components/schemas/ApiWarning" }
+
+    MergeDraftEntry:
+      type: object
+      required: [time, title, description]
+      properties:
+        time: { type: string }
+        title: { type: string }
+        description: { type: string }
+        item_id: { type: string }
+
+    MergeDraftDay:
+      type: object
+      required: [title, entries]
+      properties:
+        title: { type: string }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/MergeDraftEntry" }
+
+    MergeSectionKind:
+      type: string
+      enum: [theme, commonality, difference, action, source]
+
+    MergeDraftSection:
+      type: object
+      required: [kind, heading, body]
+      properties:
+        kind: { $ref: "#/components/schemas/MergeSectionKind" }
+        heading: { type: string }
+        body: { type: string }
+        item_ids:
+          type: array
+          items: { type: string }
+
+    MergeDraft:
+      type: object
+      required: [title, sections]
+      description: |
+        General organizer. New drafts use sections and do not invent days or
+        clock times. `days` remains only so previously stored itinerary drafts
+        can still be read.
+      properties:
+        title: { type: string }
+        sections:
+          type: array
+          items: { $ref: "#/components/schemas/MergeDraftSection" }
+        days:
+          type: array
+          items: { $ref: "#/components/schemas/MergeDraftDay" }
+
+    ChatRole:
+      type: string
+      enum: [user, assistant]
+
+    ChatMessage:
+      type: object
+      required: [id, role, content, created_at]
+      properties:
+        id: { type: string }
+        role: { $ref: "#/components/schemas/ChatRole" }
+        content: { type: string }
+        created_at: { type: string, format: date-time }
+        citations:
+          type: array
+          items: { $ref: "#/components/schemas/Citation" }
+
+    Citation:
+      type: object
+      required: [item_id, block_id]
+      properties:
+        item_id: { type: string }
+        block_id: { type: string }
+        timestamp_ms: { type: integer, minimum: 0 }
+
+    ClientSnapshot:
+      type: object
+      properties:
+        title: { type: string }
+        summary: { type: string }
+        text_snapshot: { type: string }
+        media_type:
+          description: Page hint. image keeps the item partial until pictures exist.
+          $ref: "#/components/schemas/MediaType"
+        media:
+          type: array
+          items: { $ref: "#/components/schemas/MediaItem" }
+        keyframes:
+          type: array
+          items: { $ref: "#/components/schemas/Keyframe" }
+        blocks:
+          type: array
+          items: { $ref: "#/components/schemas/Block" }
+
+    CreateItemRequest:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string }
+        raw_html: { type: string }
+        manual_text: { type: string }
+        client_snapshot: { $ref: "#/components/schemas/ClientSnapshot" }
+
+    Capabilities:
+      type: object
+      required: [llm]
+      properties:
+        web_base_url:
+          type: string
+          format: uri
+          description: Public Web workspace base URL, configured via WEB_BASE_URL. May include a deployment prefix.
+        llm:
+          type: boolean
+          description: False when GEMINI_API_KEY is missing. Does not reveal the key.
+
+    CreateItemResponse:
+      type: object
+      required: [item]
+      properties:
+        item: { $ref: "#/components/schemas/Item" }
+        duplicate:
+          type: boolean
+          description: True when the URL was already saved and item is the existing row.
+
+    ListItemsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Item" }
+
+    CompleteItemRequest:
+      type: object
+      properties:
+        title: { type: string }
+        summary: { type: string }
+        text_snapshot: { type: string }
+        notes: { type: string }
+        media:
+          type: array
+          items: { $ref: "#/components/schemas/MediaItem" }
+        keyframes:
+          type: array
+          items: { $ref: "#/components/schemas/Keyframe" }
+        blocks:
+          type: array
+          items: { $ref: "#/components/schemas/Block" }
+
+    PatchItemRequest:
+      type: object
+      description: |
+        User reclassification write-back. Optional `topic_ids` overwrites assigned
+        topics. Distinct from pin/unpin.
+      properties:
+        topic_ids:
+          type: array
+          items: { type: string }
+
+    PatchItemResponse:
+      type: object
+      required: [item]
+      properties:
+        item: { $ref: "#/components/schemas/Item" }
+
+    ChatRequest:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    ChatResponse:
+      type: object
+      required: [reply, citations]
+      description: |
+        Successful LLM chat. On LLM_NOT_CONFIGURED / LLM_UPSTREAM the API returns
+        ApiError (4xx/5xx), never a fake reply or silent stub success.
+      properties:
+        reply: { type: string }
+        citations:
+          type: array
+          items: { $ref: "#/components/schemas/Citation" }
+
+    ChatHistoryResponse:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/ChatMessage" }
+
+    CreateMergeSessionRequest:
+      type: object
+      required: [item_ids]
+      properties:
+        item_ids:
+          type: array
+          minItems: 2
+          description: |
+            Soft limit 20 (ITEM_SELECT_SOFT_LIMIT). Over limit → UI yellow warning;
+            server may return warnings[] with code ITEM_LIMIT — not a hard 4xx.
+          items: { type: string }
+
+    CreateMergeSessionResponse:
+      type: object
+      required: [session]
+      properties:
+        session: { $ref: "#/components/schemas/MergeSession" }
+        warnings:
+          type: array
+          items: { $ref: "#/components/schemas/ApiWarning" }
+
+    GetMergeSessionResponse:
+      type: object
+      required: [session]
+      properties:
+        session: { $ref: "#/components/schemas/MergeSession" }
+
+    ReviseMergeSessionRequest:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    ReviseMergeSessionResponse:
+      type: object
+      required: [session]
+      description: |
+        Successful LLM merge revise. On LLM_NOT_CONFIGURED / LLM_UPSTREAM the API
+        returns ApiError (4xx/5xx), never a fake draft/reply or silent stub success.
+      properties:
+        session: { $ref: "#/components/schemas/MergeSession" }
+
+    PinItemRequest:
+      type: object
+      required: [topic_id]
+      properties:
+        topic_id: { type: string }
+
+    UnpinItemRequest:
+      type: object
+      properties:
+        topic_id: { type: string }
+
+    PinItemResponse:
+      type: object
+      required: [item]
+      properties:
+        item: { $ref: "#/components/schemas/Item" }
+
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { $ref: "#/components/schemas/ApiErrorCode" }
+        message: { type: string }

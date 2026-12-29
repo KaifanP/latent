@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>行程整合 - Latent</title>
+  <link rel="stylesheet" href="../styles/app.css">
+</head>
+<body class="app-container">
+  
+  <aside class="sidebar py-6 px-4">
+    <div class="mb-8 px-2">
+      <h1 class="text-xl font-semibold title">Latent</h1>
+    </div>
+    <nav class="space-y-1">
+      <a href="01-import.html" class="flex items-center px-2 py-2 rounded-lg text-gray-500 hover:bg-black hover:bg-opacity-5 font-medium transition-colors">
+        <svg class="sf-icon w-5 h-5 mr-3" viewBox="0 0 24 24"><path d="M12 4v16m-8-8h16"></path></svg>
+        导入
+      </a>
+      <a href="02-topics.html" class="flex items-center px-2 py-2 rounded-lg bg-black bg-opacity-5 font-medium text-black">
+        <svg class="sf-icon w-5 h-5 mr-3" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+        主题
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content flex flex-col relative h-full">
+    <header class="blur-nav sticky top-0 z-10 px-6 py-4 flex items-center shadow-sm">
+      <div class="flex items-center">
+        <a href="02-topics.html" class="p-2 -ml-2 rounded-lg hover:bg-black hover:bg-opacity-5 text-gray-700 transition-colors mr-2">
+          <svg class="sf-icon w-5 h-5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </a>
+        <h2 class="text-[15px] font-semibold">行程整合</h2>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-6 py-6 pb-32">
+      <div class="max-w-4xl mx-auto">
+        
+        <!-- Thumbnail Strip -->
+        <div class="mb-2">
+          <div class="flex space-x-2 overflow-x-auto hide-scrollbar py-2">
+            <!-- Items -->
+            <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=100&h=100&q=80" alt="Item" class="w-12 h-12 rounded-lg object-cover border border-gray-200 flex-shrink-0">
+            <img src="https://images.unsplash.com/photo-1542051842857-cb612a22620c?auto=format&fit=crop&w=100&h=100&q=80" alt="Item" class="w-12 h-12 rounded-lg object-cover border border-gray-200 flex-shrink-0">
+            <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=100&h=100&q=80" alt="Item" class="w-12 h-12 rounded-lg object-cover border border-gray-200 flex-shrink-0">
+            <img src="https://images.unsplash.com/photo-1480796927426-f609979314bd?auto=format&fit=crop&w=100&h=100&q=80" alt="Item" class="w-12 h-12 rounded-lg object-cover border border-gray-200 flex-shrink-0">
+            <div class="w-12 h-12 rounded-lg border border-gray-200 flex items-center justify-center flex-shrink-0 bg-white text-gray-400">
+              <svg class="sf-icon w-5 h-5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="mb-8 flex items-center text-[13px] text-yellow-600 bg-yellow-50 px-3 py-1.5 rounded-lg inline-flex border border-yellow-100">
+          <svg class="sf-icon w-4 h-4 mr-1.5" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          已超软上限 20（warnings[] / ITEM_LIMIT），可继续
+        </div>
+
+        <!-- Itinerary Draft -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
+          <h1 class="text-2xl font-bold title mb-8 text-center text-gray-900">关西五日秋季赏枫之旅</h1>
+          
+          <div class="space-y-10">
+            <!-- Day 1 -->
+            <section>
+              <h2 class="text-lg font-semibold text-accent mb-4 border-b border-gray-100 pb-2">第一天：初抵京都，探秘小众寺庙</h2>
+              <div class="space-y-4 text-[15px] text-gray-800 leading-relaxed">
+                <div class="flex items-start">
+                  <span class="font-medium min-w-[80px] text-gray-500">14:00</span>
+                  <div>
+                    <h3 class="font-medium text-gray-900">真如堂 (真正极乐寺)</h3>
+                    <p class="text-gray-600 mt-1">人少景美的免费赏枫地，红叶季漫步于参道，感受静谧的秋意。</p>
+                  </div>
+                </div>
+                <div class="flex items-start">
+                  <span class="font-medium min-w-[80px] text-gray-500">15:30</span>
+                  <div>
+                    <h3 class="font-medium text-gray-900">金戒光明寺</h3>
+                    <p class="text-gray-600 mt-1">距离真如堂步行 10 分钟，庭院设计精巧，适合拍照留念。</p>
+                  </div>
+                </div>
+                <div class="flex items-start">
+                  <span class="font-medium min-w-[80px] text-gray-500">18:00</span>
+                  <div>
+                    <h3 class="font-medium text-gray-900">南禅寺附近传统豆腐料理</h3>
+                    <p class="text-gray-600 mt-1">晚餐推荐在附近享用温热的汤豆腐，驱散秋夜寒意。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Day 2 -->
+            <section>
+              <h2 class="text-lg font-semibold text-accent mb-4 border-b border-gray-100 pb-2">第二天：米其林体验与洛北风光</h2>
+              <div class="space-y-4 text-[15px] text-gray-800 leading-relaxed">
+                <div class="flex items-start">
+                  <span class="font-medium min-w-[80px] text-gray-500">10:00</span>
+                  <div>
+                    <h3 class="font-medium text-gray-900">圆光寺</h3>
+                    <p class="text-gray-600 mt-1">著名的“十牛之庭”，坐在榻榻米上欣赏画框般的枯山水与红叶交织。</p>
+                  </div>
+                </div>
+                <div class="flex items-start">
+                  <span class="font-medium min-w-[80px] text-gray-500">12:30</span>
+                  <div>
+                    <h3 class="font-medium text-gray-900">米其林三星怀石料理</h3>
+                    <p class="text-gray-600 mt-1">提前预订的顶级味觉享受，品尝当季食材制作的精美菜肴。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Chat Composer -->
+    <div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[var(--color-paper)] via-[var(--color-paper)] to-transparent">
+      <div class="max-w-4xl mx-auto flex items-end space-x-2">
+        <div class="flex-1 bg-white border border-gray-200 rounded-3xl p-2 pl-5 flex items-end shadow-sm focus-within:shadow-md transition-shadow">
+          <textarea rows="1" placeholder="修改要求，例如：把第二天下午的行程改为去宇治..." class="composer-input py-2.5 max-h-32"></textarea>
+          <button class="composer-btn mb-0.5 mr-0.5 hover:opacity-90">
+            <svg class="sf-icon" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const tx = document.querySelector('textarea');
+    tx.setAttribute('style', 'height:' + (tx.scrollHeight) + 'px;overflow-y:hidden;');
+    tx.addEventListener("input", OnInput, false);
+    function OnInput() {
+      this.style.height = 'auto';
+      this.style.height = (this.scrollHeight) + 'px';
+    }
+  </script>
+</body>
+</html>

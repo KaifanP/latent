@@ -1,0 +1,17 @@
+{
+  "name": "@latent/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Frozen Latent API contracts (sync from latent-api main/contracts)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./openapi.yaml": "./openapi.yaml"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.yaml -o src/schema.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}

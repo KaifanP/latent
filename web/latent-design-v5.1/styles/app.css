@@ -1,0 +1,178 @@
+@import url('https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css');
+
+:root {
+  --color-paper: #F8F7F4;
+  --color-accent: #1E3A5F;
+  --color-text-main: #1C1C1E;
+  --color-text-secondary: #8E8E93;
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-badge-new: #1E3A5F;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Typography */
+h1, h2, h3, .title {
+  letter-spacing: -0.02em;
+}
+
+.caption {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* SVG Icons - SF Symbols style */
+svg.sf-icon {
+  stroke-width: 1.5;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+svg.sf-icon-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Segmented Control */
+.segmented-control {
+  background: rgba(118, 118, 128, 0.12);
+  border-radius: 8px;
+  padding: 2px;
+  display: inline-flex;
+}
+.segmented-control button, .segmented-control a {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-main);
+  transition: all 0.2s;
+}
+.segmented-control .active {
+  background: #FFFFFF;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* Material / Nav */
+.blur-nav {
+  background: rgba(248, 247, 244, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 0.5px solid var(--color-border);
+}
+
+/* Pills */
+.pill-new {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-badge-new);
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.pill-outline {
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cards */
+.card-light {
+  background: #FFFFFF;
+  border: 0.5px solid var(--color-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  border-radius: 16px;
+}
+
+/* Layout */
+.app-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 240px;
+  border-right: 0.5px solid var(--color-border);
+  background-color: var(--color-paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-y: auto;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.1);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.2);
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.composer-input {
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+}
+.composer-btn {
+  background: var(--color-accent);
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.composer-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+/* Text Colors */
+.text-accent {
+  color: var(--color-accent);
+}
+.bg-accent {
+  background-color: var(--color-accent);
+}

@@ -1,0 +1,16 @@
+node_modules
+.git
+.agents
+.codex
+.aws
+.env
+.env.*
+data
+media
+web-dist
+dist
+build
+coverage
+*.log
+*.tsbuildinfo
+.DS_Store

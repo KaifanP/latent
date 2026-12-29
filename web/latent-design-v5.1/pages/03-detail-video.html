@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>视频详情 - Latent</title>
+  <link rel="stylesheet" href="../styles/app.css">
+</head>
+<body class="app-container">
+  
+  <aside class="sidebar py-6 px-4">
+    <div class="mb-8 px-2">
+      <h1 class="text-xl font-semibold title">Latent</h1>
+    </div>
+    <nav class="space-y-1">
+      <a href="01-import.html" class="flex items-center px-2 py-2 rounded-lg text-gray-500 hover:bg-black hover:bg-opacity-5 font-medium transition-colors">
+        <svg class="sf-icon w-5 h-5 mr-3" viewBox="0 0 24 24"><path d="M12 4v16m-8-8h16"></path></svg>
+        导入
+      </a>
+      <a href="02-topics.html" class="flex items-center px-2 py-2 rounded-lg bg-black bg-opacity-5 font-medium text-black">
+        <svg class="sf-icon w-5 h-5 mr-3" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+        主题
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="blur-nav sticky top-0 z-10 px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center">
+        <a href="02-topics.html" class="p-2 -ml-2 rounded-lg hover:bg-black hover:bg-opacity-5 text-gray-700 transition-colors">
+          <svg class="sf-icon w-5 h-5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </a>
+      </div>
+      
+      <div class="flex items-center space-x-2">
+        
+        <!-- Pin Button (Pinned State) -->
+        <button class="p-2 rounded-lg hover:bg-black hover:bg-opacity-5 text-gray-700 transition-colors" title="取消钉住">
+          <svg class="sf-icon-fill w-5 h-5" viewBox="0 0 24 24"><path d="M16 11.24V7a4 4 0 0 0-8 0v4.24l-1.78.9A2 2 0 0 0 5 13.93V15h6v5l1 1 1-1v-5h6v-1.07a2 2 0 0 0-1.11-1.79l-1.89-.9z"></path></svg>
+        </button>
+
+        <a href="#" class="p-2 rounded-lg hover:bg-black hover:bg-opacity-5 text-gray-700 transition-colors flex items-center" title="回原帖">
+          <svg class="sf-icon w-5 h-5" viewBox="0 0 24 24"><path d="M7 17l9.2-9.2M17 17V7H7"></path></svg>
+        </a>
+      </div>
+    </header>
+
+    <div class="p-8 max-w-3xl mx-auto w-full">
+      <h1 class="text-2xl font-bold title mb-4">大阪环球影城全攻略，马里奥园区免排队</h1>
+      <div class="caption mb-6">抖音 · 3天前</div>
+      
+      <!-- Summary -->
+      <div class="bg-gray-50 border border-gray-100 rounded-xl p-5 mb-8">
+        <h3 class="font-semibold text-gray-900 mb-2 flex items-center">
+          <svg class="sf-icon w-4 h-4 mr-2 text-accent" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          视频摘要
+        </h3>
+        <p class="text-sm text-gray-700 leading-relaxed">
+          视频详细介绍了USJ超级任天堂世界（马里奥园区）的入园攻略。核心建议包括提前购买快速通行券 (Express Pass) 或开园前尽早排队领取整理券。游玩项目推荐了马里奥赛车和耀西冒险。
+        </p>
+      </div>
+
+      <!-- Keyframe Strip -->
+      <h3 class="font-semibold text-gray-900 mb-3">关键帧</h3>
+      <div class="flex space-x-3 overflow-x-auto hide-scrollbar pb-4 mb-6">
+        <img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=300&h=180&q=80" alt="Frame 1" class="w-48 h-28 object-cover rounded-lg border border-gray-200 flex-shrink-0">
+        <img src="https://images.unsplash.com/photo-1616422285623-11fb266e77ad?auto=format&fit=crop&w=300&h=180&q=80" alt="Frame 2" class="w-48 h-28 object-cover rounded-lg border border-gray-200 flex-shrink-0">
+        <img src="https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=300&h=180&q=80" alt="Frame 3" class="w-48 h-28 object-cover rounded-lg border border-gray-200 flex-shrink-0">
+      </div>
+
+      <!-- Subtitles -->
+      <h3 class="font-semibold text-gray-900 mb-3">字幕记录</h3>
+      <div class="space-y-4">
+        <div class="flex">
+          <span class="text-xs text-gray-400 w-12 pt-0.5">00:15</span>
+          <p class="text-sm text-gray-800 flex-1">大家来USJ最想去的肯定是马里奥园区对吧 <span class="inline-block align-middle ml-1 px-1.5 py-0.5 bg-blue-50 text-accent text-xs rounded border border-blue-100 cursor-pointer">入园方式</span></p>
+        </div>
+        <div class="flex">
+          <span class="text-xs text-gray-400 w-12 pt-0.5">00:28</span>
+          <p class="text-sm text-gray-800 flex-1">如果没有买到快速通行券，一定要在开园前就来排队，第一时间冲去拿整理券 <span class="inline-block align-middle ml-1 px-1.5 py-0.5 bg-blue-50 text-accent text-xs rounded border border-blue-100 cursor-pointer">整理券攻略</span></p>
+        </div>
+        <div class="flex">
+          <span class="text-xs text-gray-400 w-12 pt-0.5">01:12</span>
+          <p class="text-sm text-gray-800 flex-1">马里奥赛车真的非常身临其境，强烈推荐大家体验 <span class="inline-block align-middle ml-1 px-1.5 py-0.5 bg-blue-50 text-accent text-xs rounded border border-blue-100 cursor-pointer">项目推荐</span></p>
+        </div>
+      </div>
+
+      <div class="mt-12 flex justify-center space-x-4">
+        <a href="04-chat.html" class="px-6 py-3 bg-white border border-gray-200 shadow-sm rounded-xl font-medium text-gray-800 hover:bg-gray-50 flex items-center">
+          <svg class="sf-icon w-5 h-5 mr-2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          单聊探讨
+        </a>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>
